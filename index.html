@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Meridian — Private Membership · Singapore</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Tenor+Sans&family=Crimson+Pro:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --black: #080707;
+    --deep: #0E0C0B;
+    --surface: #141210;
+    --gold: #C9A84C;
+    --gold-dim: #9A7A35;
+    --gold-pale: rgba(201,168,76,0.08);
+    --gold-glow: rgba(201,168,76,0.05);
+    --white: #F5F0E8;
+    --white-dim: rgba(245,240,232,0.52);
+    --white-faint: rgba(245,240,232,0.18);
+    --border: rgba(201,168,76,0.2);
+    --border-faint: rgba(245,240,232,0.07);
+  }
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: 'Tenor Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  .cursor {
+    width: 7px; height: 7px;
+    background: var(--gold); border-radius: 50%;
+    position: fixed; pointer-events: none; z-index: 9999;
+    transform: translate(-50%, -50%);
+  }
+  .cursor-ring {
+    width: 28px; height: 28px;
+    border: 1px solid rgba(201,168,76,0.45); border-radius: 50%;
+    position: fixed; pointer-events: none; z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: all 0.35s cubic-bezier(0.16,1,0.3,1);
+  }
+
+  body::after {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.032'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 900; mix-blend-mode: overlay;
+  }
+
+  .glow-top {
+    position: fixed; top: -300px; left: 50%; transform: translateX(-50%);
+    width: 800px; height: 700px; border-radius: 50%;
+    background: radial-gradient(ellipse, rgba(201,168,76,0.042) 0%, transparent 65%);
+    pointer-events: none; z-index: 0;
+  }
+
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+    padding: 32px 56px;
+    display: flex; justify-content: space-between; align-items: center;
+    transition: background 0.5s, border-color 0.5s, padding 0.4s;
+    border-bottom: 1px solid transparent;
+  }
+  nav.scrolled {
+    background: rgba(8,7,7,0.94); backdrop-filter: blur(24px);
+    border-color: var(--border-faint); padding-top: 20px; padding-bottom: 20px;
+  }
+  .nav-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 17px; font-weight: 400;
+    letter-spacing: 0.26em; text-transform: uppercase;
+    color: var(--white); text-decoration: none;
+  }
+  .nav-logo i { font-style: italic; color: var(--gold); font-weight: 300; }
+  .nav-right { font-size: 9.5px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--white-faint); }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    justify-content: center; align-items: center; text-align: center;
+    padding: 140px 48px 100px;
+    position: relative; overflow: hidden;
+  }
+
+  .geo-lines {
+    position: absolute; inset: 0; pointer-events: none; z-index: 0; overflow: hidden;
+  }
+  .geo-lines svg {
+    position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: min(900px, 110vw); height: min(900px, 110vw);
+    opacity: 0.042;
+  }
+
+  .v-line {
+    position: absolute; left: 50%; top: 0; bottom: 0; width: 1px;
+    background: linear-gradient(to bottom, transparent 0%, var(--gold) 25%, var(--gold) 75%, transparent 100%);
+    opacity: 0.11; transform: translateX(-50%);
+  }
+
+  .hero-inner { position: relative; z-index: 2; max-width: 800px; }
+
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .hero-sup {
+    font-size: 9.5px; letter-spacing: 0.5em; text-transform: uppercase; color: var(--gold);
+    margin-bottom: 36px; opacity: 0;
+    animation: rise 1.1s cubic-bezier(0.16,1,0.3,1) 0.4s forwards;
+    display: flex; align-items: center; justify-content: center; gap: 18px;
+  }
+  .hero-sup::before, .hero-sup::after {
+    content: ''; display: block; width: 36px; height: 1px; background: var(--gold-dim);
+  }
+
+  .hero-name {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(64px, 11vw, 128px); font-weight: 300;
+    line-height: 0.88; letter-spacing: 0.04em; color: var(--white);
+    opacity: 0; animation: rise 1.3s cubic-bezier(0.16,1,0.3,1) 0.55s forwards;
+  }
+  .hero-name em { font-style: italic; color: var(--gold); font-weight: 300; }
+
+  .hero-rule {
+    width: 1px; height: 52px;
+    background: linear-gradient(to bottom, var(--gold-dim), transparent);
+    margin: 38px auto;
+    opacity: 0; animation: rise 1s ease 0.8s forwards;
+  }
+
+  .hero-statement {
+    font-family: 'Crimson Pro', serif;
+    font-size: clamp(17px, 2.2vw, 22px); font-weight: 300; font-style: italic;
+    color: var(--white-dim); line-height: 1.65; letter-spacing: 0.02em;
+    max-width: 540px; margin: 0 auto 54px;
+    opacity: 0; animation: rise 1.2s cubic-bezier(0.16,1,0.3,1) 0.95s forwards;
+  }
+
+  .hero-cta {
+    opacity: 0; animation: rise 1s ease 1.15s forwards;
+  }
+
+  .btn-ghost {
+    display: inline-flex; align-items: center; gap: 14px;
+    border: 1px solid var(--gold); color: var(--gold);
+    font-family: 'Tenor Sans', sans-serif;
+    font-size: 10.5px; letter-spacing: 0.3em; text-transform: uppercase;
+    padding: 18px 44px; text-decoration: none;
+    position: relative; overflow: hidden; transition: color 0.4s; cursor: none;
+  }
+  .btn-ghost::before {
+    content: ''; position: absolute; inset: 0; background: var(--gold);
+    transform: translateX(-101%);
+    transition: transform 0.42s cubic-bezier(0.16,1,0.3,1);
+  }
+  .btn-ghost:hover::before { transform: translateX(0); }
+  .btn-ghost:hover { color: var(--black); }
+  .btn-ghost span, .btn-ghost i { position: relative; z-index: 1; }
+  .btn-ghost i { font-style: normal; font-size: 13px; transition: transform 0.3s; }
+  .btn-ghost:hover i { transform: translateX(4px); }
+
+  .scroll-tell {
+    position: absolute; bottom: 44px; left: 50%; transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 10px;
+    opacity: 0; animation: rise 1s ease 1.5s forwards; z-index: 2;
+  }
+  .scroll-tell span { font-size: 8.5px; letter-spacing: 0.4em; text-transform: uppercase; color: var(--white-faint); }
+  .scroll-tell-line {
+    width: 1px; height: 38px;
+    background: linear-gradient(to bottom, var(--gold-dim), transparent);
+    animation: drip 2.2s ease infinite;
+  }
+  @keyframes drip {
+    0%   { transform: scaleY(0.3) translateY(0); transform-origin: top; opacity: 0.3; }
+    50%  { transform: scaleY(1); opacity: 1; }
+    100% { transform: scaleY(0.3); transform-origin: bottom; opacity: 0.3; }
+  }
+
+  /* POSITIONING */
+  .positioning { padding: 130px 48px; max-width: 980px; margin: 0 auto; }
+  .pos-grid {
+    display: grid; grid-template-columns: 1fr 1px 1fr;
+    gap: 0 64px; align-items: center;
+  }
+  .pos-divider { background: linear-gradient(to bottom, transparent, var(--border), transparent); align-self: stretch; }
+  .pos-left { text-align: right; }
+  .pos-right { text-align: left; }
+  .pos-label { font-size: 9px; letter-spacing: 0.38em; text-transform: uppercase; color: var(--gold); margin-bottom: 20px; }
+  .pos-heading {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(26px, 3.5vw, 40px); font-weight: 300; line-height: 1.15;
+    color: var(--white); margin-bottom: 20px;
+  }
+  .pos-heading em { font-style: italic; color: var(--gold); }
+  .pos-body {
+    font-family: 'Crimson Pro', serif;
+    font-size: 17px; font-weight: 300; color: var(--white-dim); line-height: 1.75;
+  }
+
+  /* MANIFESTO */
+  .manifesto {
+    border-top: 1px solid var(--border-faint);
+    border-bottom: 1px solid var(--border-faint);
+    padding: 110px 48px;
+    background: linear-gradient(180deg, var(--deep) 0%, var(--black) 100%);
+    text-align: center; position: relative; overflow: hidden;
+  }
+  .manifesto::before {
+    content: ''; position: absolute; top: -250px; left: 50%; transform: translateX(-50%);
+    width: 600px; height: 600px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(201,168,76,0.055) 0%, transparent 60%);
+    pointer-events: none;
+  }
+  .manifesto-inner { max-width: 760px; margin: 0 auto; position: relative; }
+  .manifesto-label { font-size: 9px; letter-spacing: 0.42em; text-transform: uppercase; color: var(--gold); margin-bottom: 36px; }
+  .manifesto-quote {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(22px, 3.5vw, 40px); font-weight: 300; line-height: 1.5; color: var(--white);
+  }
+  .manifesto-quote em { font-style: italic; color: var(--gold); }
+  .manifesto-attr {
+    margin-top: 40px;
+    display: flex; align-items: center; justify-content: center; gap: 16px;
+    font-size: 9.5px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--white-faint);
+  }
+  .manifesto-attr::before, .manifesto-attr::after { content: ''; display: block; width: 32px; height: 1px; background: var(--border); }
+
+  /* WHO */
+  .who { padding: 130px 48px; max-width: 860px; margin: 0 auto; text-align: center; }
+  .who-label { font-size: 9px; letter-spacing: 0.42em; text-transform: uppercase; color: var(--gold); margin-bottom: 20px; }
+  .who-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(26px, 3.8vw, 44px); font-weight: 300; color: var(--white);
+    margin-bottom: 56px; line-height: 1.2;
+  }
+  .who-title em { font-style: italic; color: var(--gold); }
+
+  .identity-para {
+    text-align: left;
+    border-left: 1px solid var(--border);
+    padding: 0 0 0 36px;
+    margin-bottom: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+  .identity-para p {
+    font-family: 'Crimson Pro', serif;
+    font-size: clamp(17px, 1.9vw, 21px);
+    font-weight: 300;
+    color: var(--white-dim);
+    line-height: 1.75;
+  }
+  .identity-para p:last-child {
+    color: var(--white);
+    font-style: italic;
+  }
+
+  /* WHAT */
+  .what { padding: 0 48px 130px; max-width: 900px; margin: 0 auto; }
+  .what-grid { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--border-faint); }
+  .what-item {
+    padding: 44px 36px; border-right: 1px solid var(--border-faint);
+    position: relative; overflow: hidden; transition: background 0.4s;
+  }
+  .what-item:last-child { border-right: none; }
+  .what-item:hover { background: var(--gold-glow); }
+  .what-item::after {
+    content: ''; position: absolute; bottom: 0; left: 0; right: 0;
+    height: 1px; background: var(--gold);
+    transform: scaleX(0); transform-origin: left;
+    transition: transform 0.4s cubic-bezier(0.16,1,0.3,1);
+  }
+  .what-item:hover::after { transform: scaleX(1); }
+  .what-num {
+    font-family: 'Playfair Display', serif; font-size: 11px; font-style: italic;
+    color: var(--gold-dim); letter-spacing: 0.05em; margin-bottom: 20px; display: block;
+  }
+  .what-title {
+    font-family: 'Playfair Display', serif; font-size: 19px; font-weight: 400;
+    color: var(--white); margin-bottom: 12px; line-height: 1.25;
+  }
+  .what-body {
+    font-family: 'Crimson Pro', serif; font-size: 14.5px; font-weight: 300;
+    color: var(--white-dim); line-height: 1.7;
+  }
+
+  /* FOUNDING */
+  .founding {
+    border-top: 1px solid var(--border-faint);
+    padding: 120px 48px; background: var(--deep);
+    position: relative; overflow: hidden;
+  }
+  .founding::before {
+    content: ''; position: absolute; bottom: -200px; right: -200px;
+    width: 600px; height: 600px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(201,168,76,0.04) 0%, transparent 60%);
+    pointer-events: none;
+  }
+  .founding-inner { max-width: 640px; margin: 0 auto; text-align: center; position: relative; }
+  .founding-label { font-size: 9px; letter-spacing: 0.42em; text-transform: uppercase; color: var(--gold); margin-bottom: 20px; }
+  .founding-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(26px, 4vw, 42px); font-weight: 300; color: var(--white);
+    margin-bottom: 16px; line-height: 1.2;
+  }
+  .founding-title em { font-style: italic; color: var(--gold); }
+  .founding-desc {
+    font-family: 'Crimson Pro', serif; font-size: 17px; font-weight: 300; font-style: italic;
+    color: var(--white-dim); line-height: 1.7; margin-bottom: 56px;
+  }
+
+  .tiers { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 44px; }
+  .tier { border: 1px solid var(--border-faint); padding: 32px 28px; text-align: left; transition: border-color 0.3s; }
+  .tier.featured { border-color: rgba(201,168,76,0.35); position: relative; }
+  .tier.featured::before {
+    content: 'FOUNDING ELITE'; position: absolute; top: -1px; right: 16px;
+    background: var(--gold); color: var(--black);
+    font-size: 7.5px; letter-spacing: 0.2em; font-weight: 600;
+    padding: 3px 9px; font-family: 'Tenor Sans', sans-serif;
+  }
+  .tier-name { font-size: 8.5px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--gold); margin-bottom: 12px; }
+  .tier-price { font-family: 'Playfair Display', serif; font-size: 38px; font-weight: 300; color: var(--white); line-height: 1; margin-bottom: 4px; }
+  .tier-cadence { font-size: 10.5px; color: var(--white-faint); letter-spacing: 0.08em; margin-bottom: 20px; }
+  .tier-perks { list-style: none; font-family: 'Crimson Pro', serif; font-size: 13.5px; color: var(--white-dim); }
+  .tier-perks li { padding: 6px 0; border-bottom: 1px solid var(--border-faint); display: flex; gap: 10px; align-items: flex-start; }
+  .tier-perks li:last-child { border-bottom: none; }
+  .tier-perks li::before { content: '—'; color: var(--gold-dim); font-size: 10px; flex-shrink: 0; margin-top: 2px; }
+
+  .spots-signal {
+    display: flex; align-items: center; justify-content: center; gap: 12px;
+    font-size: 10.5px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--white-faint);
+  }
+  .spots-signal strong { color: var(--gold); font-weight: 400; }
+  .live-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--gold); animation: livePulse 2.5s ease infinite; }
+  @keyframes livePulse {
+    0%,100% { opacity: 1; box-shadow: 0 0 0 0 rgba(201,168,76,0.4); }
+    50% { opacity: 0.5; box-shadow: 0 0 0 5px rgba(201,168,76,0); }
+  }
+
+  /* FORM */
+  .form-section { padding: 130px 48px; max-width: 580px; margin: 0 auto; text-align: center; }
+  .form-label { font-size: 9px; letter-spacing: 0.42em; text-transform: uppercase; color: var(--gold); margin-bottom: 20px; }
+  .form-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(28px, 4vw, 44px); font-weight: 300; color: var(--white);
+    margin-bottom: 14px; line-height: 1.2;
+  }
+  .form-title em { font-style: italic; color: var(--gold); }
+  .form-note-top {
+    font-family: 'Crimson Pro', serif; font-size: 16px; font-weight: 300; font-style: italic;
+    color: var(--white-dim); line-height: 1.7; margin-bottom: 52px;
+  }
+
+  form { display: flex; flex-direction: column; gap: 18px; }
+  .field { position: relative; text-align: left; }
+  .field label {
+    display: block; font-size: 8.5px; letter-spacing: 0.3em; text-transform: uppercase;
+    color: var(--gold-dim); margin-bottom: 10px; transition: color 0.3s;
+  }
+  .field:focus-within label { color: var(--gold); }
+  .field input {
+    width: 100%; background: transparent; border: none;
+    border-bottom: 1px solid var(--border-faint);
+    color: var(--white); font-family: 'Crimson Pro', serif;
+    font-size: 17px; font-weight: 300;
+    padding: 12px 0 14px; outline: none;
+    transition: border-color 0.3s; -webkit-appearance: none;
+  }
+  .field input::placeholder { color: rgba(245,240,232,0.18); }
+  .field input:focus { border-bottom-color: var(--gold-dim); }
+  .field-underline {
+    position: absolute; bottom: 0; left: 0; right: 0; height: 1px; background: var(--gold);
+    transform: scaleX(0); transform-origin: left;
+    transition: transform 0.4s cubic-bezier(0.16,1,0.3,1);
+  }
+  .field input:focus ~ .field-underline { transform: scaleX(1); }
+
+  .form-disclaimer {
+    font-family: 'Crimson Pro', serif; font-size: 12.5px;
+    color: var(--white-faint); line-height: 1.6; text-align: center; margin-top: -4px;
+  }
+
+  .btn-submit {
+    width: 100%; background: var(--gold); border: 1px solid var(--gold); color: var(--black);
+    font-family: 'Tenor Sans', sans-serif; font-size: 10.5px; letter-spacing: 0.3em;
+    text-transform: uppercase; padding: 20px 40px;
+    cursor: none; position: relative; overflow: hidden; transition: color 0.4s; margin-top: 6px;
+  }
+  .btn-submit::before {
+    content: ''; position: absolute; inset: 0; background: var(--deep); border: 1px solid var(--gold);
+    transform: translateX(-101%); transition: transform 0.42s cubic-bezier(0.16,1,0.3,1);
+  }
+  .btn-submit:hover::before { transform: translateX(0); }
+  .btn-submit:hover { color: var(--gold); }
+  .btn-submit span { position: relative; z-index: 1; }
+
+  .success {
+    display: none; flex-direction: column; align-items: center; gap: 22px;
+    padding: 52px 36px; border: 1px solid var(--border); background: var(--gold-glow);
+  }
+  .success.show { display: flex; }
+  .success-mark {
+    width: 52px; height: 52px; border: 1px solid var(--gold); border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--gold); font-size: 18px; font-family: 'Playfair Display', serif;
+  }
+  .success-title { font-family: 'Playfair Display', serif; font-size: 24px; font-weight: 300; color: var(--white); }
+  .success-title em { font-style: italic; color: var(--gold); }
+  .success-body {
+    font-family: 'Crimson Pro', serif; font-size: 15.5px; font-weight: 300;
+    color: var(--white-dim); line-height: 1.7; text-align: center; max-width: 380px;
+  }
+
+  footer {
+    border-top: 1px solid var(--border-faint); padding: 36px 56px;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;
+  }
+  .footer-logo {
+    font-family: 'Playfair Display', serif; font-size: 13px; font-weight: 400;
+    letter-spacing: 0.26em; text-transform: uppercase; color: var(--white-dim);
+  }
+  .footer-logo i { font-style: italic; color: var(--gold); }
+  .footer-copy { font-size: 9.5px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--white-faint); }
+
+  .reveal {
+    opacity: 0; transform: translateY(22px);
+    transition: opacity 0.9s cubic-bezier(0.16,1,0.3,1), transform 0.9s cubic-bezier(0.16,1,0.3,1);
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 720px) {
+    .pos-grid { grid-template-columns: 1fr; gap: 48px; }
+    .pos-divider { display: none; }
+    .pos-left { text-align: left; }
+  }
+  @media (max-width: 660px) {
+    .what-grid { grid-template-columns: 1fr; }
+    .what-item { border-right: none; border-bottom: 1px solid var(--border-faint); }
+    .what-item:last-child { border-bottom: none; }
+    .tiers { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 768px) {
+    nav { padding: 24px 28px; }
+    .positioning, .manifesto, .who, .what, .founding, .form-section { padding-left: 28px; padding-right: 28px; }
+    footer { padding: 28px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cur"></div>
+<div class="cursor-ring" id="curRing"></div>
+<div class="glow-top"></div>
+
+<nav id="nav">
+  <a href="#" class="nav-logo">Meri<i>dian</i></a>
+  <span class="nav-right">Singapore · Private Membership</span>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="geo-lines">
+    <svg viewBox="0 0 400 400" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="200" cy="200" r="195" stroke="#C9A84C" stroke-width="0.4"/>
+      <circle cx="200" cy="200" r="140" stroke="#C9A84C" stroke-width="0.4"/>
+      <circle cx="200" cy="200" r="80" stroke="#C9A84C" stroke-width="0.4"/>
+      <ellipse cx="200" cy="200" rx="195" ry="80" stroke="#C9A84C" stroke-width="0.4"/>
+      <ellipse cx="200" cy="200" rx="195" ry="140" stroke="#C9A84C" stroke-width="0.4"/>
+      <ellipse cx="200" cy="200" rx="100" ry="195" stroke="#C9A84C" stroke-width="0.4"/>
+      <line x1="5" y1="200" x2="395" y2="200" stroke="#C9A84C" stroke-width="0.4"/>
+      <line x1="200" y1="5" x2="200" y2="395" stroke="#C9A84C" stroke-width="0.4"/>
+    </svg>
+  </div>
+  <div class="v-line"></div>
+  <div class="hero-inner">
+    <div class="hero-sup">Singapore · Private Members Community</div>
+    <h1 class="hero-name">Meri<em>dian</em></h1>
+    <div class="hero-rule"></div>
+    <p class="hero-statement">
+      The room you have been trying to get into.<br>
+      The network that moves without announcing itself.
+    </p>
+    <div class="hero-cta">
+      <a href="#apply" class="btn-ghost">
+        <span>Request an Invitation</span>
+        <i>→</i>
+      </a>
+    </div>
+  </div>
+  <div class="scroll-tell">
+    <span>Scroll</span>
+    <div class="scroll-tell-line"></div>
+  </div>
+</section>
+
+<!-- POSITIONING -->
+<section class="positioning">
+  <div class="pos-grid">
+    <div class="pos-left reveal">
+      <div class="pos-label">The Premise</div>
+      <h2 class="pos-heading">Not a club.<br>A <em>standard.</em></h2>
+      <p class="pos-body">Meridian is not built around a physical address or a lounge to sit in. It is built around the conviction that the right 300 people in Singapore, brought together deliberately, produce something no building can.</p>
+    </div>
+    <div class="pos-divider"></div>
+    <div class="pos-right reveal">
+      <div class="pos-label">The Difference</div>
+      <h2 class="pos-heading">Curated access.<br><em>Earned</em> belonging.</h2>
+      <p class="pos-body">Membership is not purchased. It is extended. Every application is reviewed individually. Every member is here because someone — or something — vouches for them. That is the only filter that matters.</p>
+    </div>
+  </div>
+</section>
+
+<!-- MANIFESTO -->
+<section class="manifesto">
+  <div class="manifesto-inner reveal">
+    <div class="manifesto-label">The Standard</div>
+    <p class="manifesto-quote">
+      "The value of a room is not its address.<br>
+      It is the <em>calibre of who gathers</em> within it."
+    </p>
+    <div class="manifesto-attr">Meridian · Founding Principle</div>
+  </div>
+</section>
+
+<!-- WHO -->
+<section class="who">
+  <div class="reveal">
+    <div class="who-label">The Membership</div>
+    <h2 class="who-title">Built for those who have <em>already arrived</em></h2>
+    <div class="identity-para">
+      <p>You have built something — a career, a reputation, a body of work — that speaks before you enter the room. Your peers are not colleagues. They are counterparts: people of equivalent standing across different worlds.</p>
+      <p>You have outgrown the generic. Conferences, industry dinners, open networking — none of it moves you. What you want is not more connections. It is fewer, better ones — in settings that reflect who you are.</p>
+      <p>Members carry influence that extends well beyond their title. This is not a networking group. It is a peer community — for those who understand the difference.</p>
+    </div>
+  </div>
+</section>
+
+<!-- WHAT IT MEANS -->
+<section class="what">
+  <div class="what-grid">
+    <div class="what-item reveal">
+      <span class="what-num">I.</span>
+      <div class="what-title">Experiences money rarely buys</div>
+      <p class="what-body">Golf at Singapore's finest courses. Private dining rooms. Spa and wellness at terms no individual commands. Travel curated to a standard that reflects who you are.</p>
+    </div>
+    <div class="what-item reveal">
+      <span class="what-num">II.</span>
+      <div class="what-title">The room that opens other rooms</div>
+      <p class="what-body">Quarterly private gatherings. Closed-door sessions with Singapore's most notable figures. A member directory built on trust, not LinkedIn.</p>
+    </div>
+    <div class="what-item reveal">
+      <span class="what-num">III.</span>
+      <div class="what-title">Preferred terms with the brands that know your name</div>
+      <p class="what-body">Curated relationships with partners — from fine watches to premium travel operators — who offer Meridian members access not available to the public.</p>
+    </div>
+  </div>
+</section>
+
+<!-- FOUNDING -->
+<section class="founding">
+  <div class="founding-inner reveal">
+    <div class="founding-label">Founding Cohort · First 50 Only</div>
+    <h2 class="founding-title">Lock in the <em>founding rate.</em><br>Permanently.</h2>
+    <p class="founding-desc">Founding members join at a rate that will never be offered again. As the community compounds in value, the standard price rises. Your founding rate does not.</p>
+    <div class="tiers">
+      <div class="tier">
+        <div class="tier-name">Founding Member</div>
+        <div class="tier-price">SGD 888</div>
+        <div class="tier-cadence">per year · locked for life</div>
+        <ul class="tier-perks">
+          <li>Full partner access</li>
+          <li>All member events</li>
+          <li>Member directory</li>
+          <li>Founding status — permanent</li>
+        </ul>
+      </div>
+      <div class="tier featured">
+        <div class="tier-name">&nbsp;</div>
+        <div class="tier-price">SGD 1,688</div>
+        <div class="tier-cadence">per year · locked for life</div>
+        <ul class="tier-perks">
+          <li>Everything in Founding Member</li>
+          <li>2 complimentary event tickets</li>
+          <li>Priority travel access</li>
+          <li>Inner Circle sessions</li>
+        </ul>
+      </div>
+    </div>
+    <div class="spots-signal">
+      <div class="live-dot"></div>
+      Founding cohort open &nbsp;·&nbsp; <strong>50 seats</strong> &nbsp;·&nbsp; First come, first considered
+    </div>
+  </div>
+</section>
+
+<!-- FORM -->
+<section class="form-section" id="apply">
+  <div class="form-label">Apply for Membership</div>
+  <h2 class="form-title">Request your <em>invitation</em></h2>
+  <p class="form-note-top">Applications are reviewed individually. We will be in touch if your profile aligns with the founding cohort we are assembling.</p>
+  <form id="appForm" onsubmit="handleSubmit(event)">
+    <div class="field">
+      <label for="fname">Full Name</label>
+      <input type="text" id="fname" placeholder="Your full name" required autocomplete="name"/>
+      <div class="field-underline"></div>
+    </div>
+    <div class="field">
+      <label for="femail">Email Address</label>
+      <input type="email" id="femail" placeholder="your@email.com" required autocomplete="email"/>
+      <div class="field-underline"></div>
+    </div>
+    <div class="field">
+      <label for="flinkedin">LinkedIn Profile</label>
+      <input type="url" id="flinkedin" placeholder="linkedin.com/in/yourprofile"/>
+      <div class="field-underline"></div>
+    </div>
+    <p class="form-disclaimer">Your information is held in strict confidence and used solely for membership consideration.</p>
+    <button type="submit" class="btn-submit"><span>Submit Application</span></button>
+  </form>
+  <div class="success" id="successMsg">
+    <div class="success-mark">✦</div>
+    <div class="success-title">Application <em>received</em></div>
+    <p class="success-body">Thank you. We review every application personally and will be in touch within five business days if your profile aligns with our founding cohort.</p>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-logo">Meri<i>dian</i></div>
+  <div class="footer-copy">Singapore · Private Membership · 2026</div>
+</footer>
+
+<script>
+  const cur = document.getElementById('cur');
+  const curRing = document.getElementById('curRing');
+
+  document.addEventListener('mousemove', e => {
+    cur.style.left = e.clientX + 'px';
+    cur.style.top = e.clientY + 'px';
+    setTimeout(() => {
+      curRing.style.left = e.clientX + 'px';
+      curRing.style.top = e.clientY + 'px';
+    }, 75);
+  });
+
+  document.querySelectorAll('a, button, input, .sector-tag, .what-item, .tier').forEach(el => {
+    el.addEventListener('mouseenter', () => {
+      curRing.style.width = '46px';
+      curRing.style.height = '46px';
+      curRing.style.borderColor = 'rgba(201,168,76,0.75)';
+    });
+    el.addEventListener('mouseleave', () => {
+      curRing.style.width = '28px';
+      curRing.style.height = '28px';
+      curRing.style.borderColor = 'rgba(201,168,76,0.45)';
+    });
+  });
+
+  window.addEventListener('scroll', () => {
+    document.getElementById('nav').classList.toggle('scrolled', window.scrollY > 50);
+  });
+
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12 });
+
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+  function handleSubmit(e) {
+    e.preventDefault();
+    const btn = document.querySelector('.btn-submit span');
+    btn.textContent = 'Reviewing…';
+    setTimeout(() => {
+      document.getElementById('appForm').style.display = 'none';
+      document.getElementById('successMsg').classList.add('show');
+    }, 1100);
+  }
+</script>
+</body>
+</html>
